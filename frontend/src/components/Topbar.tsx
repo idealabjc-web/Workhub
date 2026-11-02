@@ -94,7 +94,7 @@ export default function Topbar({ onToggleMobile, onToggleSidebar, sidebarCollaps
   return (
     <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white/70 px-4 sm:px-6 py-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70 z-10">
       {/* Mobile Hamburger + Search */}
-      <div className="flex items-center gap-2 flex-1 max-w-md">
+      <div className="flex items-center gap-2 flex-1 min-w-0 max-w-md">
         {onToggleMobile && (
           <button
             onClick={onToggleMobile}
@@ -105,7 +105,7 @@ export default function Topbar({ onToggleMobile, onToggleSidebar, sidebarCollaps
           </button>
         )}
 
-        <form onSubmit={handleSearch} className="relative w-full flex items-center">
+        <form onSubmit={handleSearch} className="relative w-full hidden sm:flex items-center">
           <Search
             size={16}
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
@@ -127,11 +127,15 @@ export default function Topbar({ onToggleMobile, onToggleSidebar, sidebarCollaps
             </button>
           )}
         </form>
+
+        <div className="sm:hidden font-bold text-sm text-slate-800 dark:text-white truncate">
+          LOTUS-HR
+        </div>
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
         {/* Color Palette Selector */}
-        <div className="relative" ref={paletteRef}>
+        <div className="relative hidden sm:block" ref={paletteRef}>
           <button
             onClick={() => setShowPalette((s) => !s)}
             className="btn-secondary !px-2.5 !py-2 flex items-center gap-1.5"

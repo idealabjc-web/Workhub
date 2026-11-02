@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import {
-  CalendarCheck, ChevronLeft, ChevronRight, Download, Upload, Plus, Check, X,
+  CalendarCheck, Calendar, ChevronLeft, ChevronRight, Download, Upload, Plus, Check, X,
   Lock, Unlock, FileSpreadsheet, Search, RotateCcw, Trash2, Clock, CheckCircle
 } from "lucide-react";
 import api from "../api/client";
@@ -591,22 +591,38 @@ export default function Attendance() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold flex items-center gap-2">
-            <CalendarCheck size={22} className="text-brand-500" /> Attendance Management
-          </h1>
-          <p className="text-sm text-slate-400">Personal logs, team check-in & check-out records, and monthly grid</p>
+      {/* Apple-style Responsive Header */}
+      <div className="space-y-3 sm:space-y-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <CalendarCheck size={22} className="text-brand-500" /> Attendance Management
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Personal logs, daily check-in records & monthly summary
+            </p>
+          </div>
+
+          {!isHR && (
+            <button
+              onClick={() => setShowCorrectionModal(true)}
+              className="btn-primary gap-1.5 text-xs py-1.5 px-3 rounded-xl shadow-xs shrink-0 flex items-center font-medium"
+            >
+              <Plus size={15} />
+              <span>Request Correction</span>
+            </button>
+          )}
         </div>
 
-        <div className="flex gap-2 flex-wrap">
-          {/* Tab Switcher */}
-          <div className="flex rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
+        {/* Apple Segmented Switcher & Action Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl flex items-center gap-1 shadow-inner overflow-x-auto no-scrollbar">
             <button
               onClick={() => setActiveTab("personal")}
-              className={`px-3.5 py-1.5 text-xs font-semibold transition ${
-                activeTab === "personal" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
+              className={`flex-1 sm:flex-none py-1.5 px-3.5 text-xs font-semibold rounded-lg transition-all text-center whitespace-nowrap ${
+                activeTab === "personal"
+                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
+                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
               My Attendance
@@ -615,16 +631,20 @@ export default function Attendance() {
               <>
                 <button
                   onClick={() => setActiveTab("all_employees")}
-                  className={`px-3.5 py-1.5 text-xs font-semibold transition ${
-                    activeTab === "all_employees" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
+                  className={`flex-1 sm:flex-none py-1.5 px-3.5 text-xs font-semibold rounded-lg transition-all text-center whitespace-nowrap ${
+                    activeTab === "all_employees"
+                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
+                      : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   All Employees Logs
                 </button>
                 <button
                   onClick={() => setActiveTab("pagara")}
-                  className={`px-3.5 py-1.5 text-xs font-semibold transition ${
-                    activeTab === "pagara" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
+                  className={`flex-1 sm:flex-none py-1.5 px-3.5 text-xs font-semibold rounded-lg transition-all text-center whitespace-nowrap ${
+                    activeTab === "pagara"
+                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
+                      : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   Pagara Grid (HR)
@@ -633,8 +653,10 @@ export default function Attendance() {
             )}
             <button
               onClick={() => setActiveTab("corrections")}
-              className={`px-3.5 py-1.5 text-xs font-semibold transition ${
-                activeTab === "corrections" ? "bg-brand-500 text-white" : "text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
+              className={`flex-1 sm:flex-none py-1.5 px-3.5 text-xs font-semibold rounded-lg transition-all text-center whitespace-nowrap ${
+                activeTab === "corrections"
+                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
+                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
               Corrections
@@ -642,7 +664,7 @@ export default function Attendance() {
           </div>
 
           {isHR && (
-            <>
+            <div className="flex items-center gap-2 flex-wrap">
               {activeTab === "all_employees" && (
                 <button
                   onClick={() => {
@@ -672,14 +694,7 @@ export default function Attendance() {
                   <Download size={14} /> Export Grid
                 </button>
               )}
-            </>
-          )}
-
-
-          {!isHR && (
-            <button onClick={() => setShowCorrectionModal(true)} className="btn-primary gap-1.5 text-xs py-1.5">
-              <Plus size={14} /> Request Correction
-            </button>
+            </div>
           )}
         </div>
       </div>
@@ -709,7 +724,7 @@ export default function Attendance() {
           )}
 
           {activeTab === "all_employees" && viewMode === "day" && isHR ? (
-            <div className="flex items-center gap-1">
+            <div className="inline-flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-0.5 shadow-xs">
               <button
                 onClick={() => setSelectedDate((prev) => {
                   const parts = prev.split("-");
@@ -720,17 +735,23 @@ export default function Attendance() {
                   const dy = String(d.getDate()).padStart(2, "0");
                   return `${yr}-${mo}-${dy}`;
                 })}
-                className="btn-secondary !px-2 !py-1.5"
+                className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300 transition"
                 title="Previous Day"
               >
-                <ChevronLeft size={15} />
+                <ChevronLeft size={16} />
               </button>
-              <input
-                type="date"
-                className="input w-36 text-xs py-1.5"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-              />
+              <div className="relative px-2.5 py-1 flex items-center gap-1.5 cursor-pointer">
+                <Calendar size={13} className="text-brand-500 pointer-events-none" />
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 pointer-events-none">
+                  {new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                </span>
+                <input
+                  type="date"
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                />
+              </div>
               <button
                 onClick={() => setSelectedDate((prev) => {
                   const parts = prev.split("-");
@@ -741,26 +762,45 @@ export default function Attendance() {
                   const dy = String(d.getDate()).padStart(2, "0");
                   return `${yr}-${mo}-${dy}`;
                 })}
-                className="btn-secondary !px-2 !py-1.5"
+                className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300 transition"
                 title="Next Day"
               >
-                <ChevronRight size={15} />
+                <ChevronRight size={16} />
               </button>
               <button
                 onClick={() => setSelectedDate(getTodayDateStr())}
-                className="btn-secondary text-xs px-2.5 py-1.5 font-medium ml-1"
+                className="text-xs px-2.5 py-1 font-semibold text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 rounded-lg transition ml-1"
               >
                 Today
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-1">
-              <button onClick={() => setMonth(m => { const d = new Date(m + "-01"); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); })} className="btn-secondary !px-2 !py-1.5">
-                <ChevronLeft size={15} />
+            <div className="inline-flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-0.5 shadow-xs">
+              <button
+                onClick={() => setMonth(m => { const d = new Date(m + "-01"); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); })}
+                className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300 transition"
+                title="Previous Month"
+              >
+                <ChevronLeft size={16} />
               </button>
-              <input type="month" className="input w-36 text-xs py-1.5" value={month} onChange={(e) => setMonth(e.target.value)} />
-              <button onClick={() => setMonth(m => { const d = new Date(m + "-01"); d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 7); })} className="btn-secondary !px-2 !py-1.5">
-                <ChevronRight size={15} />
+              <div className="relative px-3 py-1 flex items-center gap-1.5 cursor-pointer">
+                <Calendar size={13} className="text-brand-500 pointer-events-none" />
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 pointer-events-none">
+                  {new Date(month + "-01T00:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                </span>
+                <input
+                  type="month"
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  value={month}
+                  onChange={(e) => setMonth(e.target.value)}
+                />
+              </div>
+              <button
+                onClick={() => setMonth(m => { const d = new Date(m + "-01"); d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 7); })}
+                className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300 transition"
+                title="Next Month"
+              >
+                <ChevronRight size={16} />
               </button>
             </div>
           )}
@@ -845,21 +885,44 @@ export default function Attendance() {
         </div>
       )}
 
-      {/* Legend for Status Codes */}
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
-        <span className="font-semibold text-slate-500 mr-1">Status Codes:</span>
-        {Object.entries(STATUS_CODES).map(([k, cfg]) => (
-          <span key={k} className={`px-2 py-0.5 rounded border text-[10px] font-bold ${cfg.cls}`}>
-            {cfg.abbr} = {cfg.name}
+      {/* Apple-style Minimal Status Legend */}
+      <div className="p-2 sm:p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800/80">
+        <div className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar py-0.5 px-1 text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px] shrink-0">
+            Legend:
           </span>
-        ))}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-xs" /> Present
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-rose-500 shadow-xs" /> Absent
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-blue-500 shadow-xs" /> WFH
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-purple-500 shadow-xs" /> Leave
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-amber-500 shadow-xs" /> Half Day
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-pink-500 shadow-xs" /> Holiday
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-slate-400 shadow-xs" /> Week Off
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* TAB 1: PERSONAL ATTENDANCE LOG */}
       {activeTab === "personal" && (
         <div className="space-y-4">
           <CheckInOutCard onStatusChange={loadPersonal} />
-          <div className="card overflow-x-auto">
+          {/* Desktop Table View */}
+          <div className="hidden md:block card overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 uppercase text-[10px] font-bold text-slate-400 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
                 <tr>
@@ -910,6 +973,96 @@ export default function Attendance() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Apple-style Activity Card List */}
+          <div className="block md:hidden space-y-2.5">
+            {rows.map((r) => {
+              const cfg = r.status ? (STATUS_CODES[r.status] || null) : null;
+              const isWeekendOrHoliday = r.status === "WEEK_OFF" || r.status === "HOLIDAY";
+              const isAbsent = r.status === "ABSENT";
+              const isWorkDay = r.status === "PRESENT" || r.status === "WFH" || r.status === "HALF_DAY";
+              const dayName = formatDayName(r.date);
+              const dayParts = r.date.split("-");
+              const dayNum = dayParts[2] ? parseInt(dayParts[2], 10) : "";
+
+              return (
+                <div
+                  key={r.id}
+                  className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-xs transition hover:shadow-sm"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    {/* Left: Date Block & Timings */}
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center shrink-0">
+                        <span className="text-[9px] font-bold uppercase text-slate-400 tracking-wider leading-none">
+                          {dayName}
+                        </span>
+                        <span className="text-base font-extrabold text-slate-800 dark:text-slate-100 leading-none mt-1">
+                          {dayNum}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                          {formatDateMDY(r.date)}
+                        </p>
+                        {isWorkDay ? (
+                          <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            <Clock size={12} className="text-brand-500 shrink-0" />
+                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                              {formatLocalTime(r.check_in, "Not checked in")}
+                            </span>
+                            <span className="text-slate-300 dark:text-slate-600">→</span>
+                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                              {formatLocalTime(r.check_out, "—")}
+                            </span>
+                          </div>
+                        ) : (
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            {r.notes || (isWeekendOrHoliday ? "Scheduled Off" : isAbsent ? "Absent / No check-in" : "—")}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right: Status Pill & Edit Action */}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {cfg ? (
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${cfg.cls}`}>
+                          {cfg.name}
+                        </span>
+                      ) : (
+                        <span className="text-slate-300 text-xs">—</span>
+                      )}
+
+                      {canEditAttendance && (
+                        <button
+                          onClick={() => handleOpenTimeEdit(r)}
+                          className="p-1.5 rounded-lg text-brand-600 hover:text-brand-700 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition"
+                          title="Edit check-in & check-out time"
+                        >
+                          <Clock size={15} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Notes snippet */}
+                  {r.notes && isWorkDay && (
+                    <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center gap-1.5">
+                      <span className="font-semibold text-slate-500">Note:</span> {r.notes}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {rows.length === 0 && (
+              <div className="p-8 text-center text-slate-400 text-xs rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                No attendance records for {month}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1110,7 +1263,8 @@ export default function Attendance() {
             )}
           </div>
 
-          <div className="card overflow-x-auto">
+          {/* Desktop Table View */}
+          <div className="hidden md:block card overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 uppercase text-[10px] font-bold text-slate-400 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
                 <tr>
@@ -1155,6 +1309,53 @@ export default function Attendance() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="block md:hidden space-y-2.5">
+            {corrections.map((c) => (
+              <div
+                key={c.id}
+                className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-xs space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{formatDateMDY(c.date)}</p>
+                    <p className="text-[11px] text-slate-400">{formatDayName(c.date)}</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 font-semibold text-[11px]">
+                      {STATUS_CODES[c.requested_status]?.name || c.requested_status}
+                    </span>
+                    <span className={`badge text-[11px] font-semibold ${
+                      c.status === "APPROVED" ? "bg-emerald-100 text-emerald-700" : c.status === "REJECTED" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"
+                    }`}>
+                      {c.status}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-xl">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Reason:</span> {c.reason}
+                </div>
+
+                {isHR && c.status === "PENDING" && (
+                  <div className="flex gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <button onClick={() => handleReviewCorrection(c.id, "APPROVED")} className="btn-primary flex-1 py-1.5 text-xs gap-1">
+                      <Check size={13} /> Approve
+                    </button>
+                    <button onClick={() => handleReviewCorrection(c.id, "REJECTED")} className="btn-secondary flex-1 py-1.5 text-xs gap-1">
+                      <X size={13} /> Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+            {corrections.length === 0 && (
+              <div className="p-8 text-center text-slate-400 text-xs rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                No correction requests
+              </div>
+            )}
           </div>
         </div>
       )}

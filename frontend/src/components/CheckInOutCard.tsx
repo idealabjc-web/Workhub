@@ -433,7 +433,7 @@ export default function CheckInOutCard({ onStatusChange }: { onStatusChange?: ()
   const isCooldownActive = isCheckedIn && cooldownRemaining > 0;
 
   return (
-    <div className="card p-5 space-y-4 border-l-4 border-l-brand-500 shadow-sm">
+    <div className="card p-4 sm:p-5 space-y-4 border-l-4 border-l-brand-500 shadow-sm rounded-2xl">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div>

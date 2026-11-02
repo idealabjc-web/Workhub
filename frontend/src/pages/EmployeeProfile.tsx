@@ -285,23 +285,32 @@ export default function EmployeeProfile() {
 
   return (
     <div className="space-y-6">
-      {/* Back Button */}
-      <button onClick={() => navigate("/employees")} className="btn-secondary gap-1.5 text-xs">
-        <ArrowLeft size={14} /> Back to Employees
-      </button>
+      {/* Back Button & Mobile ID Badge */}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          onClick={() => (canManage ? navigate("/employees") : navigate("/dashboard"))}
+          className="btn-secondary !px-3 !py-1.5 gap-1.5 text-xs rounded-xl shadow-xs"
+        >
+          <ArrowLeft size={14} />
+          <span>{canManage ? "Back to Employees" : "Back to Dashboard"}</span>
+        </button>
+        <span className="text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+          #{emp.employee_number}
+        </span>
+      </div>
 
-      {/* Profile Header */}
-      <div className="card p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="relative">
+      {/* Profile Header Card - Designed for Mobile & Desktop */}
+      <div className="card p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 rounded-2xl shadow-xs">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full md:w-auto">
+          <div className="relative shrink-0">
             {emp.profile_photo_url ? (
               <img
                 src={emp.profile_photo_url}
                 alt={`${emp.first_name} ${emp.last_name}`}
-                className="h-16 w-16 rounded-2xl object-cover border-2 border-brand-500 shadow-md"
+                className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border-2 border-brand-500 shadow-md"
               />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300 font-bold text-xl">
+              <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300 font-bold text-xl sm:text-2xl shadow-xs">
                 {emp.first_name[0]}{emp.last_name[0]}
               </div>
             )}
@@ -312,36 +321,58 @@ export default function EmployeeProfile() {
               title={emp.status}
             />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <div className="min-w-0 space-y-1 w-full sm:w-auto">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                 {emp.first_name} {emp.last_name}
               </h1>
-              <span className="text-xs text-slate-400 font-mono">#{emp.employee_number}</span>
+              <span className="hidden sm:inline-block text-xs text-slate-400 font-mono">
+                #{emp.employee_number}
+              </span>
             </div>
-            <p className="text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               {emp.designation || "Staff Member"} · {(emp as any).team_name || deptName || "General Staff"}
             </p>
-            <div className="flex flex-wrap gap-2 mt-2">
+            <div className="flex flex-wrap gap-1.5 pt-1">
               <span className={`badge ${branchColors[emp.branch] || ""}`}>{emp.branch}</span>
-              {(emp as any).team_name && <span className="badge bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">{(emp as any).team_name}</span>}
-              <span className="badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{emp.employment_type}</span>
-              <span className={`badge ${emp.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>{emp.status}</span>
+              {(emp as any).team_name && (
+                <span className="badge bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">
+                  {(emp as any).team_name}
+                </span>
+              )}
+              <span className="badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                {emp.employment_type}
+              </span>
+              <span className={`badge ${emp.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
+                {emp.status}
+              </span>
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+
+        {/* Action Buttons */}
+        <div className="flex items-center gap-2 w-full md:w-auto justify-end pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
           {canEdit && !editing && (
-            <button onClick={() => setEditing(true)} className="btn-secondary gap-1.5 text-xs">
+            <button
+              onClick={() => setEditing(true)}
+              className="btn-secondary w-full md:w-auto justify-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl shadow-xs"
+            >
               <Edit2 size={13} /> Edit Profile
             </button>
           )}
           {editing && (
-            <div className="flex items-center gap-2">
-              <button onClick={handleSave} disabled={saving} className="btn-primary gap-1.5 text-xs">
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="btn-primary flex-1 md:flex-initial justify-center gap-1.5 text-xs font-semibold py-2 px-4 rounded-xl shadow-xs"
+              >
                 <Check size={13} /> {saving ? "Saving..." : "Save"}
               </button>
-              <button onClick={() => { setEditing(false); setEditForm(emp); setSaveError(""); }} className="btn-secondary gap-1.5 text-xs">
+              <button
+                onClick={() => { setEditing(false); setEditForm(emp); setSaveError(""); }}
+                className="btn-secondary flex-1 md:flex-initial justify-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl"
+              >
                 <X size={13} /> Cancel
               </button>
             </div>
@@ -356,26 +387,28 @@ export default function EmployeeProfile() {
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="flex gap-0 border-b border-slate-200 dark:border-slate-800">
-        {TABS.map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium border-b-2 transition ${
-              tab === t
-                ? "border-brand-500 text-brand-600 dark:text-brand-400"
-                : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-            }`}
-          >
-            {t === "Personal" && <User size={14} />}
-            {t === "Employment" && <Briefcase size={14} />}
-            {t === "Leaves" && <CalendarDays size={14} />}
-            {t === "Documents" && <FileText size={14} />}
-            {t === "Timeline" && <Clock size={14} />}
-            {t}
-          </button>
-        ))}
+      {/* Segmented Responsive Horizontal Tabs */}
+      <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
+        <div className="flex items-center gap-1.5 border-b border-slate-200/80 dark:border-slate-800 pb-2 min-w-max">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
+                tab === t
+                  ? "bg-brand-500 text-white shadow-xs font-bold"
+                  : "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              {t === "Personal" && <User size={14} />}
+              {t === "Employment" && <Briefcase size={14} />}
+              {t === "Leaves" && <CalendarDays size={14} />}
+              {t === "Documents" && <FileText size={14} />}
+              {t === "Timeline" && <Clock size={14} />}
+              <span>{t}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Tab Content */}
@@ -662,53 +695,95 @@ export default function EmployeeProfile() {
                 <p className="text-xs text-slate-400 mt-1">This employee has not taken any leaves. All {totalQuota} days are available.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-400 uppercase">
-                    <tr>
-                      <th className="pb-2.5">Leave Type</th>
-                      <th className="pb-2.5">Duration</th>
-                      <th className="pb-2.5">Days</th>
-                      <th className="pb-2.5">Status</th>
-                      <th className="pb-2.5">Reason</th>
-                      <th className="pb-2.5">Applied On</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {leaves.map((l) => {
-                      const dur = daysCount(l.start_date, l.end_date);
-                      const statusStyles: Record<string, string> = {
-                        APPROVED: "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300",
-                        PENDING: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300",
-                        MANAGER_APPROVED: "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300",
-                        REJECTED: "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300",
-                      };
-                      return (
-                        <tr key={l.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                          <td className="py-3 font-semibold text-slate-800 dark:text-slate-200">{l.leave_type}</td>
-                          <td className="py-3 text-slate-600 dark:text-slate-300">
-                            {new Date(l.start_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+              <>
+                {/* Mobile View: Cards */}
+                <div className="block md:hidden space-y-2.5">
+                  {leaves.map((l) => {
+                    const dur = daysCount(l.start_date, l.end_date);
+                    const statusStyles: Record<string, string> = {
+                      APPROVED: "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300",
+                      PENDING: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300",
+                      MANAGER_APPROVED: "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300",
+                      REJECTED: "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300",
+                    };
+                    return (
+                      <div key={l.id} className="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 shadow-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-xs text-slate-900 dark:text-white">{l.leave_type}</span>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${statusStyles[l.status] || "bg-slate-100 text-slate-700"}`}>
+                            {l.status}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+                          <span>
+                            {new Date(l.start_date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                             {" → "}
                             {new Date(l.end_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                          </td>
-                          <td className="py-3 font-bold text-slate-800 dark:text-slate-100">{dur} day(s)</td>
-                          <td className="py-3">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${statusStyles[l.status] || "bg-slate-100 text-slate-700"}`}>
-                              {l.status}
-                            </span>
-                          </td>
-                          <td className="py-3 text-slate-500 max-w-xs truncate" title={l.reason || "No reason provided"}>
-                            {l.reason || "—"}
-                          </td>
-                          <td className="py-3 text-slate-400">
-                            {l.applied_at ? new Date(l.applied_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </span>
+                          <span className="font-bold text-slate-900 dark:text-white">{dur} day(s)</span>
+                        </div>
+                        {l.reason && (
+                          <p className="text-[11px] text-slate-500 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg">
+                            {l.reason}
+                          </p>
+                        )}
+                        <p className="text-[10px] text-slate-400">
+                          Applied: {l.applied_at ? new Date(l.applied_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop View: Full Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-400 uppercase">
+                      <tr>
+                        <th className="pb-2.5">Leave Type</th>
+                        <th className="pb-2.5">Duration</th>
+                        <th className="pb-2.5">Days</th>
+                        <th className="pb-2.5">Status</th>
+                        <th className="pb-2.5">Reason</th>
+                        <th className="pb-2.5">Applied On</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {leaves.map((l) => {
+                        const dur = daysCount(l.start_date, l.end_date);
+                        const statusStyles: Record<string, string> = {
+                          APPROVED: "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300",
+                          PENDING: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300",
+                          MANAGER_APPROVED: "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300",
+                          REJECTED: "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300",
+                        };
+                        return (
+                          <tr key={l.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                            <td className="py-3 font-semibold text-slate-800 dark:text-slate-200">{l.leave_type}</td>
+                            <td className="py-3 text-slate-600 dark:text-slate-300">
+                              {new Date(l.start_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                              {" → "}
+                              {new Date(l.end_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                            </td>
+                            <td className="py-3 font-bold text-slate-800 dark:text-slate-100">{dur} day(s)</td>
+                            <td className="py-3">
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${statusStyles[l.status] || "bg-slate-100 text-slate-700"}`}>
+                                {l.status}
+                              </span>
+                            </td>
+                            <td className="py-3 text-slate-500 max-w-xs truncate" title={l.reason || "No reason provided"}>
+                              {l.reason || "—"}
+                            </td>
+                            <td className="py-3 text-slate-400">
+                              {l.applied_at ? new Date(l.applied_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         </div>
