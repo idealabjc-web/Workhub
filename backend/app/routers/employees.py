@@ -259,6 +259,8 @@ def update_my_employee_profile(
     from app.routers.attendance import get_or_create_user_employee
     employee = get_or_create_user_employee(db, current_user)
     data = payload.model_dump(exclude_unset=True)
+    if current_user.role.value not in ["SUPER_ADMIN", "HR"]:
+        data.pop("is_wfh_allowed", None)
     return apply_employee_updates(db, employee, data)
 
 
@@ -283,6 +285,8 @@ def update_employee(
         raise HTTPException(status_code=403, detail="Access denied")
 
     data = payload.model_dump(exclude_unset=True)
+    if current_user.role.value not in ["SUPER_ADMIN", "HR"]:
+        data.pop("is_wfh_allowed", None)
     return apply_employee_updates(db, employee, data)
 
 

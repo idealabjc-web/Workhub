@@ -45,17 +45,34 @@ OFFICE_LOCATIONS = {
     },
 }
 
-# Whitelist: Only these 3 employees are permitted for remote check-in
-REMOTE_ALLOWED_EMPLOYEE_NUMBERS = {"EMP0031", "EMP0040", "EMP1066"}
-REMOTE_ALLOWED_NAMES = {"sruthi reddy", "safura tahseen", "sarva srilaksmi", "sarva srilakshmi"}
+# Whitelist: Employees explicitly permitted for remote check-in (in addition to employee.is_wfh_allowed)
+REMOTE_ALLOWED_EMPLOYEE_NUMBERS = {
+    "EMP0031",
+    "EMP0040",
+    "EMP1066",
+    "EMP0035",
+    "EMP0004",
+    "EMP1060",
+}
+REMOTE_ALLOWED_NAMES = {
+    "sruthi reddy",
+    "safura tahseen",
+    "sarva srilaksmi",
+    "sarva srilakshmi",
+    "kattamuri sai gopi kiran",
+    "d varalaxmi",
+    "satya raju",
+}
 
 def is_remote_eligible_employee(employee: Optional[models.Employee]) -> bool:
     if not employee:
         return False
+    if bool(getattr(employee, "is_wfh_allowed", False)):
+        return True
     emp_num = (employee.employee_number or "").strip().upper()
     if emp_num in REMOTE_ALLOWED_EMPLOYEE_NUMBERS:
         return True
-    full_name = f"{employee.first_name or ''} {employee.last_name or ''}".strip().lower()
+    full_name = " ".join(f"{employee.first_name or ''} {employee.last_name or ''}".lower().split())
     if full_name in REMOTE_ALLOWED_NAMES:
         return True
     return False
@@ -137,7 +154,7 @@ def validate_office_location(db: Session, employee: models.Employee, user_lat: f
     is_whitelisted_remote = is_remote_eligible_employee(employee)
 
     # Check if employee has WFH attendance status today
-    today = date.today()
+    today = ist_today()
     today_att = db.query(models.Attendance).filter(
         models.Attendance.employee_id == employee.id,
         models.Attendance.date == today

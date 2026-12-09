@@ -96,11 +96,12 @@ def init_db():
             with engine.begin() as conn:
                 conn.execute(text("INSERT INTO system_settings (id, key, value) SELECT 'remote_def_id', 'allow_remote_checkin', 'false' WHERE NOT EXISTS (SELECT 1 FROM system_settings WHERE key = 'allow_remote_checkin');"))
                 
-                # 1. Update existing records for Sruthi Reddy, Safura Tahseen, and Sarva Srilaksmi to WFH allowed
+                # 1. Update existing records for designated WFH / remote employees
                 conn.execute(text("""
                     UPDATE employees 
                     SET is_wfh_allowed = TRUE 
-                    WHERE LOWER(first_name) LIKE '%sruthi%' 
+                    WHERE UPPER(employee_number) IN ('EMP0031', 'EMP0040', 'EMP1066', 'EMP0035', 'EMP0004', 'EMP1060')
+                       OR LOWER(first_name) LIKE '%sruthi%' 
                        OR LOWER(last_name) LIKE '%sruthi%' 
                        OR LOWER(first_name) LIKE '%safura%' 
                        OR LOWER(last_name) LIKE '%safura%' 
